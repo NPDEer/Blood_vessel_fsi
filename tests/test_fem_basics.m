@@ -25,6 +25,18 @@ function test_Q1_nodal_property(testCase)
     end
 end
 
+function test_Q1_derivatives_linear_completeness(testCase)
+% Linear completeness: dNdxi_i * xi_n = 1, dNdeta_i * eta_n = 1, dNdzeta_i * zeta_n = 1
+    xi = 0.3; eta = -0.2; zeta = 0.7;
+    xi_n   = [-1  1  1 -1 -1  1  1 -1];
+    eta_n  = [-1 -1  1  1 -1 -1  1  1];
+    zeta_n = [-1 -1 -1 -1  1  1  1  1];
+    [~, dNdxi] = shape_Q1_hex(xi, eta, zeta);
+    verifyEqual(testCase, dNdxi(:,1)' * xi_n',   1, 'AbsTol', 1e-14);
+    verifyEqual(testCase, dNdxi(:,2)' * eta_n',  1, 'AbsTol', 1e-14);
+    verifyEqual(testCase, dNdxi(:,3)' * zeta_n', 1, 'AbsTol', 1e-14);
+end
+
 %% Q2 Tests
 
 function test_Q2_partition_of_unity(testCase)
@@ -48,6 +60,23 @@ function test_Q2_has_27_nodes(testCase)
     verifySize(testCase, N, [1, 27]);
     [~, dNdxi] = shape_Q2_hex(0, 0, 0);
     verifySize(testCase, dNdxi, [27, 3]);
+end
+
+function test_Q2_nodal_property_all_nodes(testCase)
+% N_i(node_j) = delta_{ij} for all 27 nodes (corners, edges, faces, center).
+    node_coords = [-1 -1 -1; 1 -1 -1; 1 1 -1; -1 1 -1;
+                   -1 -1  1; 1 -1  1; 1 1  1; -1 1  1;
+                    0 -1 -1; 1  0 -1; 0  1 -1; -1 0 -1;
+                    0 -1  1; 1  0  1; 0  1  1; -1 0  1;
+                   -1 -1  0; 1 -1  0; 1  1  0; -1 1  0;
+                    0  0 -1; 0  0  1; 0 -1  0;
+                    1  0  0; 0  1  0; -1 0  0; 0 0 0];
+    for i = 1:27
+        N = shape_Q2_hex(node_coords(i,1), node_coords(i,2), node_coords(i,3));
+        expected = zeros(1, 27);
+        expected(i) = 1;
+        verifyEqual(testCase, N, expected, 'AbsTol', 1e-14);
+    end
 end
 
 %% Gauss Quadrature Tests

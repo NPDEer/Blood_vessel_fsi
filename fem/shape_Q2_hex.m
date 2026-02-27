@@ -26,17 +26,29 @@ Lze  = L(zeta);  dLze  = dL(zeta);
 
 % Build all 27 tensor-product shape functions
 % Tensor index = (k-1)*9 + (j-1)*3 + i, with i,j,k in {1,2,3}
-N_tp    = zeros(27, 1);
-dNdxi_tp = zeros(27, 3);
+N_tp = zeros(27, 1);
 
+% First loop: compute shape function values
 for k = 1:3
     for j = 1:3
         for i = 1:3
             idx = (k-1)*9 + (j-1)*3 + i;
-            N_tp(idx)      = Lxi(i) * Leta(j) * Lze(k);
-            dNdxi_tp(idx,1) = dLxi(i) * Leta(j) * Lze(k);
-            dNdxi_tp(idx,2) = Lxi(i) * dLeta(j) * Lze(k);
-            dNdxi_tp(idx,3) = Lxi(i) * Leta(j) * dLze(k);
+            N_tp(idx) = Lxi(i) * Leta(j) * Lze(k);
+        end
+    end
+end
+
+% Second loop: compute derivatives only if requested
+if nargout > 1
+    dNdxi_tp = zeros(27, 3);
+    for k = 1:3
+        for j = 1:3
+            for i = 1:3
+                idx = (k-1)*9 + (j-1)*3 + i;
+                dNdxi_tp(idx,1) = dLxi(i) * Leta(j) * Lze(k);
+                dNdxi_tp(idx,2) = Lxi(i) * dLeta(j) * Lze(k);
+                dNdxi_tp(idx,3) = Lxi(i) * Leta(j) * dLze(k);
+            end
         end
     end
 end
@@ -49,7 +61,8 @@ perm = [1 3 9 7 19 21 27 25 ...       % corners
         5 23 11 15 17 13 ...          % face centers
         14];                           % body center
 
-N     = N_tp(perm)';  % Return as 1x27 row vector
+N = N_tp(perm)';  % Return as 1x27 row vector
+
 if nargout > 1
     dNdxi = dNdxi_tp(perm, :);
 end
