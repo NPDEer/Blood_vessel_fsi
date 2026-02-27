@@ -19,7 +19,7 @@ function test_Q1_nodal_property(testCase)
              -1 -1  1;  1 -1  1;  1  1  1; -1  1  1];
     for i = 1:8
         N = shape_Q1_hex(nodes(i,1), nodes(i,2), nodes(i,3));
-        expected = zeros(8,1);
+        expected = zeros(1,8);
         expected(i) = 1;
         verifyEqual(testCase, N, expected, 'AbsTol', 1e-14);
     end
@@ -37,7 +37,7 @@ end
 function test_Q2_nodal_property_node1(testCase)
 % N_1(-1,-1,-1) = 1 and N_i(-1,-1,-1) = 0 for i != 1.
     N = shape_Q2_hex(-1, -1, -1);
-    expected = zeros(27,1);
+    expected = zeros(1, 27);
     expected(1) = 1;
     verifyEqual(testCase, N, expected, 'AbsTol', 1e-14);
 end
@@ -45,7 +45,9 @@ end
 function test_Q2_has_27_nodes(testCase)
 % Q2 shape function vector must have 27 entries.
     N = shape_Q2_hex(0, 0, 0);
-    verifySize(testCase, N, [27, 1]);
+    verifySize(testCase, N, [1, 27]);
+    [~, dNdxi] = shape_Q2_hex(0, 0, 0);
+    verifySize(testCase, dNdxi, [27, 3]);
 end
 
 %% Gauss Quadrature Tests

@@ -7,7 +7,7 @@ function [N, dNdxi] = shape_Q2_hex(xi, eta, zeta)
 %     xi, eta, zeta  - coordinates in reference domain [-1,1]^3 (scalars)
 %
 %   Outputs:
-%     N      - 27x1 shape function values
+%     N      - 1x27 shape function values
 %     dNdxi  - 27x3 shape function derivatives [dN/dxi, dN/deta, dN/dzeta]
 %
 %   Node ordering: 8 corners, 12 edge midpoints, 6 face centers, 1 body center.
@@ -49,7 +49,7 @@ perm = [1 3 9 7 19 21 27 25 ...       % corners
         5 23 11 15 17 13 ...          % face centers
         14];                           % body center
 
-N     = N_tp(perm);
+N     = N_tp(perm)';  % Return as 1x27 row vector
 if nargout > 1
     dNdxi = dNdxi_tp(perm, :);
 end

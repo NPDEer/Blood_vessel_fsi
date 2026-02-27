@@ -7,7 +7,7 @@ function [N, dNdxi] = shape_Q1_hex(xi, eta, zeta)
 %     xi, eta, zeta  - coordinates in reference domain [-1,1]^3 (scalars)
 %
 %   Outputs:
-%     N      - 8x1 shape function values
+%     N      - 1x8 shape function values
 %     dNdxi  - 8x3 shape function derivatives [dN/dxi, dN/deta, dN/dzeta]
 %
 %   Node ordering (same as Q2 corners):
@@ -22,7 +22,7 @@ eta_n  = [-1 -1  1  1 -1 -1  1  1]';
 zeta_n = [-1 -1 -1 -1  1  1  1  1]';
 
 % Shape functions: N_i = (1/8)(1 + xi_i*xi)(1 + eta_i*eta)(1 + zeta_i*zeta)
-N = (1/8) * (1 + xi_n*xi) .* (1 + eta_n*eta) .* (1 + zeta_n*zeta);
+N = ((1/8) * (1 + xi_n*xi) .* (1 + eta_n*eta) .* (1 + zeta_n*zeta))';  % Return as 1x8 row vector
 
 if nargout > 1
     dNdxi = zeros(8, 3);
