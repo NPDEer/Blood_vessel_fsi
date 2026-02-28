@@ -35,14 +35,14 @@
              │                              │
              ▼                              ▼
     ┌────────────────────────────────────────────┐  ← 外壁 r=R_outer
-    │          血 管 壁 （固体域 Ω_s）            │
+    │           血 管 壁 （固体域 Ω_s）            │
     ├────────────────────────────────────────────┤  ← 界面 r=R_inner
     │                                            │
-    │          血 流 （流体域 Ω_f）               │
+    │           血 流 （流体域 Ω_f）               │
     │              ──→ 流动方向                   │
     │                                            │
     ├────────────────────────────────────────────┤  ← 界面 r=R_inner
-    │          血 管 壁 （固体域 Ω_s）            │
+    │          血 管 壁 （固体域 Ω_s）             │
     └────────────────────────────────────────────┘  ← 外壁 r=R_outer
 ```
 
@@ -58,23 +58,19 @@
 
 血液近似为不可压缩牛顿流体，由 **Navier-Stokes 方程**描述：
 
-```
-            ∂u
-    ρ_f ( ──── + u · ∇u ) = -∇p + μ∇²u     (动量方程)
-            ∂t
+$$\rho_f \left( \frac{\partial \mathbf{u}}{\partial t} + \mathbf{u} \cdot \nabla \mathbf{u} \right) = -\nabla p + \mu \nabla^2 \mathbf{u} \quad \text{（动量方程）}$$
 
-                ∇ · u = 0                    (连续性方程 / 不可压缩条件)
-```
+$$\nabla \cdot \mathbf{u} = 0 \quad \text{（连续性方程 / 不可压缩条件）}$$
 
 **直觉解释**：
 
 | 项 | 物理含义 | 比喻 |
 |---|---|---|
-| `ρ_f ∂u/∂t` | 惯性力 — 流体加速需要力 | 推一辆车使它加速 |
-| `ρ_f (u·∇u)` | 对流项 — 流体自身运动导致速度变化 | 河流拐弯时水流方向改变 |
-| `-∇p` | 压力梯度力 — 高压区推向低压区 | 挤牙膏 |
-| `μ∇²u` | 粘性力 — 流体层之间的摩擦 | 蜂蜜比水更难搅动 |
-| `∇·u = 0` | 不可压缩 — 体积不变 | 液体不能被压缩 |
+| $\rho_f \frac{\partial \mathbf{u}}{\partial t}$ | 惯性力 — 流体加速需要力 | 推一辆车使它加速 |
+| $\rho_f (\mathbf{u} \cdot \nabla) \mathbf{u}$ | 对流项 — 流体自身运动导致速度变化 | 河流拐弯时水流方向改变 |
+| $-\nabla p$ | 压力梯度力 — 高压区推向低压区 | 挤牙膏 |
+| $\mu \nabla^2 \mathbf{u}$ | 粘性力 — 流体层之间的摩擦 | 蜂蜜比水更难搅动 |
+| $\nabla \cdot \mathbf{u} = 0$ | 不可压缩 — 体积不变 | 液体不能被压缩 |
 
 其中：
 - **u(x,t)**：速度场（3个分量：u_x, u_y, u_z）
@@ -86,24 +82,20 @@
 
 血管壁用**线弹性力学方程**描述：
 
-```
-            ∂²d
-    ρ_s  ────── = ∇ · σ_s       (动量方程)
-            ∂t²
+$$\rho_s \frac{\partial^2 \mathbf{d}}{\partial t^2} = \nabla \cdot \boldsymbol{\sigma}_s \quad \text{（动量方程）}$$
 
-    σ_s = C : ε(d)              (本构关系 / 胡克定律)
+$$\boldsymbol{\sigma}_s = \mathbf{C} : \boldsymbol{\varepsilon}(\mathbf{d}) \quad \text{（本构关系 / 胡克定律）}$$
 
-    ε(d) = ½(∇d + ∇dᵀ)          (小应变张量)
-```
+$$\boldsymbol{\varepsilon}(\mathbf{d}) = \frac{1}{2}(\nabla \mathbf{d} + \nabla \mathbf{d}^T) \quad \text{（小应变张量）}$$
 
 **直觉解释**：
 
 | 项 | 物理含义 |
 |---|---|
-| `ρ_s ∂²d/∂t²` | 惯性力 — 加速度 × 质量 |
-| `∇ · σ_s` | 内力的合力 — 应力不均匀产生的净力 |
-| `σ_s = C : ε` | 应力 = 弹性模量 × 应变（弹簧的 F = kx 的推广） |
-| `ε = ½(∇d + ∇dᵀ)` | 应变 — 物体变形的量度 |
+| $\rho_s \frac{\partial^2 \mathbf{d}}{\partial t^2}$ | 惯性力 — 加速度 × 质量 |
+| $\nabla \cdot \boldsymbol{\sigma}_s$ | 内力的合力 — 应力不均匀产生的净力 |
+| $\boldsymbol{\sigma}_s = \mathbf{C} : \boldsymbol{\varepsilon}$ | 应力 = 弹性模量 × 应变（弹簧的 F = kx 的推广） |
+| $\boldsymbol{\varepsilon} = \frac{1}{2}(\nabla \mathbf{d} + \nabla \mathbf{d}^T)$ | 应变 — 物体变形的量度 |
 
 其中：
 - **d(x,t)**：位移场（管壁的变形量）
@@ -112,30 +104,21 @@
 - **C**：弹性张量（材料刚度，由杨氏模量 E 和泊松比 ν 决定）
 - **ρ_s = 1100 kg/m³**，**E = 0.3 MPa**，**ν = 0.45**
 
-弹性张量 C 的 Voigt 矩阵形式（6×6）：
+弹性张量 $\mathbf{C}$ 的 Voigt 矩阵形式（6×6）：
 
-```
-        ┌                                    ┐
-        │ λ+2μ   λ      λ     0    0    0   │
-        │  λ    λ+2μ    λ     0    0    0   │
-    C = │  λ     λ     λ+2μ   0    0    0   │
-        │  0     0      0     μ    0    0   │
-        │  0     0      0     0    μ    0   │
-        │  0     0      0     0    0    μ   │
-        └                                    ┘
+$$\mathbf{C} = \begin{bmatrix} \lambda+2\mu & \lambda & \lambda & 0 & 0 & 0 \\ \lambda & \lambda+2\mu & \lambda & 0 & 0 & 0 \\ \lambda & \lambda & \lambda+2\mu & 0 & 0 & 0 \\ 0 & 0 & 0 & \mu & 0 & 0 \\ 0 & 0 & 0 & 0 & \mu & 0 \\ 0 & 0 & 0 & 0 & 0 & \mu \end{bmatrix}$$
 
-    其中: λ = Eν/((1+ν)(1-2ν)),  μ = E/(2(1+ν))
-```
+其中 Lamé 常数为：
+
+$$\lambda = \frac{E\nu}{(1+\nu)(1-2\nu)}, \quad \mu = \frac{E}{2(1+\nu)}$$
 
 ### 耦合条件（界面）
 
-流体域和固体域在内壁面 r = R_inner 处耦合，需要满足两个条件：
+流体域和固体域在内壁面 $r = R_{\text{inner}}$ 处耦合，需要满足两个条件：
 
-```
-    u = ∂d/∂t           (速度连续 — 流体和管壁的速度必须一致)
+$$\mathbf{u} = \frac{\partial \mathbf{d}}{\partial t} \quad \text{（速度连续 — 流体和管壁的速度必须一致）}$$
 
-    σ_f · n = σ_s · n   (应力平衡 — 流体施加的力 = 管壁受到的力)
-```
+$$\boldsymbol{\sigma}_f \cdot \mathbf{n} = \boldsymbol{\sigma}_s \cdot \mathbf{n} \quad \text{（应力平衡 — 流体施加的力 = 管壁受到的力）}$$
 
 **直觉**：想象你的手按在水面上。手和水在接触面上移动速度必须一样（否则它们会穿过彼此），而且手感受到的力就是水施加的力（牛顿第三定律）。
 
@@ -161,9 +144,9 @@
     PDE:  Lu = f      ──→      矩阵方程: Kx = f
 
     无穷维函数空间     ──→      有限维向量空间（节点值）
-
-    精确解 u(x)       ──→      近似解 u_h(x) = Σ N_i(x) · u_i
 ```
+
+$$\text{精确解 } u(\mathbf{x}) \quad \longrightarrow \quad \text{近似解 } u_h(\mathbf{x}) = \sum_{i=1}^{n} N_i(\mathbf{x}) \cdot u_i$$
 
 ### 六面体单元与形函数
 
@@ -173,11 +156,9 @@
 
 Q1 单元有 8 个节点（立方体的 8 个角），形函数是三线性的：
 
-```
-    N_i(ξ, η, ζ) = ⅛(1 + ξ_i·ξ)(1 + η_i·η)(1 + ζ_i·ζ)
-```
+$$N_i(\xi, \eta, \zeta) = \frac{1}{8}(1 + \xi_i \cdot \xi)(1 + \eta_i \cdot \eta)(1 + \zeta_i \cdot \zeta)$$
 
-其中 (ξ_i, η_i, ζ_i) 是第 i 个节点的参考坐标（±1 的组合）。
+其中 $(\xi_i, \eta_i, \zeta_i)$ 是第 i 个节点的参考坐标（±1 的组合）。
 
 对应代码 `fem/shape_Q1_hex.m`：
 
@@ -192,22 +173,24 @@ N = ((1/8) * (1 + xi_n*xi) .* (1 + eta_n*eta) .* (1 + zeta_n*zeta))';
 ```
 
 **形函数的关键性质**：
-- **单位分解**：在任意点 Σ N_i = 1（保证常数场能被精确表示）
-- **节点插值**：N_i(节点 j) = δ_ij（在节点 i 处只有 N_i 等于1，其余为0）
+- **单位分解**：在任意点 $\sum_i N_i = 1$（保证常数场能被精确表示）
+- **节点插值**：$N_i(\text{节点 } j) = \delta_{ij}$（在节点 i 处只有 $N_i$ 等于1，其余为0）
 
 #### Q2 单元（27 节点，三二次）
 
 Q2 单元有 27 个节点（8 个角 + 12 个边中点 + 6 个面中心 + 1 个体心），是三个方向上二次 Lagrange 多项式的张量积：
 
-```
-    一维二次 Lagrange 基函数（节点在 -1, 0, +1）:
-        L₁(t) = t(t-1)/2     (节点 t=-1)
-        L₂(t) = 1-t²          (节点 t= 0)
-        L₃(t) = t(t+1)/2     (节点 t=+1)
+一维二次 Lagrange 基函数（节点在 -1, 0, +1）:
 
-    三维形函数（张量积）:
-        N_{ijk}(ξ,η,ζ) = L_i(ξ) · L_j(η) · L_k(ζ)
-```
+$$L_1(t) = \frac{t(t-1)}{2} \quad \text{（节点 } t=-1\text{）}$$
+
+$$L_2(t) = 1-t^2 \quad \text{（节点 } t=0\text{）}$$
+
+$$L_3(t) = \frac{t(t+1)}{2} \quad \text{（节点 } t=+1\text{）}$$
+
+三维形函数（张量积）:
+
+$$N_{ijk}(\xi,\eta,\zeta) = L_i(\xi) \cdot L_j(\eta) \cdot L_k(\zeta)$$
 
 对应代码 `fem/shape_Q2_hex.m`：
 
@@ -254,15 +237,11 @@ end
 
 有限元组装需要计算单元上的积分。对于一般形状的单元，解析积分通常不可行，所以使用**高斯-Legendre 求积公式**：
 
-```
-    ∫₋₁¹ f(x)dx ≈ Σᵢ wᵢ · f(xᵢ)
-```
+$$\int_{-1}^{1} f(x)\,dx \approx \sum_{i=1}^{n} w_i \cdot f(x_i)$$
 
-n 个高斯点能精确积分 2n-1 次以下的多项式。3D 积分是三个方向的张量积：
+n 个高斯点能精确积分 $2n-1$ 次以下的多项式。3D 积分是三个方向的张量积：
 
-```
-    ∫∫∫ f(ξ,η,ζ) dξdηdζ ≈ ΣΣΣ wᵢwⱼwₖ · f(ξᵢ, ηⱼ, ζₖ)
-```
+$$\iiint f(\xi,\eta,\zeta)\, d\xi\,d\eta\,d\zeta \approx \sum_{i}\sum_{j}\sum_{k} w_i w_j w_k \cdot f(\xi_i, \eta_j, \zeta_k)$$
 
 对应代码 `fem/gauss_hex.m`（以 3 点为例）：
 
@@ -284,32 +263,25 @@ end
 
 ### N-S方程的有限元组装
 
-**弱形式**：将 N-S 方程乘以测试函数 **v** 并在域上积分（使用分部积分降低导数阶数）：
+**弱形式**：将 N-S 方程乘以测试函数 $\mathbf{v}$ 并在域上积分（使用分部积分降低导数阶数）：
 
-```
-    ∫ ρ(∂u/∂t)·v dΩ + ∫ ρ(u·∇u)·v dΩ + ∫ μ∇u:∇v dΩ - ∫ p(∇·v) dΩ = 0
-    ∫ q(∇·u) dΩ = 0
-```
+$$\int_\Omega \rho\frac{\partial \mathbf{u}}{\partial t}\cdot\mathbf{v}\, d\Omega + \int_\Omega \rho(\mathbf{u}\cdot\nabla\mathbf{u})\cdot\mathbf{v}\, d\Omega + \int_\Omega \mu\nabla\mathbf{u}:\nabla\mathbf{v}\, d\Omega - \int_\Omega p(\nabla\cdot\mathbf{v})\, d\Omega = 0$$
+
+$$\int_\Omega q(\nabla\cdot\mathbf{u})\, d\Omega = 0$$
 
 离散后得到**分块矩阵系统**：
 
-```
-    ┌                           ┐ ┌   ┐   ┌      ┐
-    │ M/Δt + C(u) + K_visc, -G │ │ u │   │ M/Δt·uⁿ │
-    │                           │ │   │ = │          │
-    │       D,            0     │ │ p │   │    0     │
-    └                           ┘ └   ┘   └      ┘
-```
+$$\begin{bmatrix} \frac{M}{\Delta t} + C(\mathbf{u}) + K_{\text{visc}} & -G \\ D & 0 \end{bmatrix} \begin{bmatrix} \mathbf{u} \\ p \end{bmatrix} = \begin{bmatrix} \frac{M}{\Delta t}\cdot\mathbf{u}^n \\ 0 \end{bmatrix}$$
 
 每个矩阵块的含义：
 
 | 矩阵 | 公式 | 物理含义 |
 |---|---|---|
-| **M** (质量) | `M_ab = ∫ ρ N_a N_b dΩ` | 惯性 |
-| **C** (对流) | `C_ab = ∫ ρ N_a (c·∇N_b) dΩ` | 流体自身运输 |
-| **K** (粘性) | `K_ab = ∫ μ ∇N_a : ∇N_b dΩ` | 粘性扩散 |
-| **G** (梯度) | `G_ab = ∫ (∂N²_a/∂x_d) N¹_b dΩ` | 压力对速度的作用 |
-| **D** (散度) | `D = -Gᵀ` | 不可压缩约束 |
+| **M** (质量) | $M_{ab} = \int_\Omega \rho N_a N_b\, d\Omega$ | 惯性 |
+| **C** (对流) | $C_{ab} = \int_\Omega \rho N_a (\mathbf{c}\cdot\nabla N_b)\, d\Omega$ | 流体自身运输 |
+| **K** (粘性) | $K_{ab} = \int_\Omega \mu \nabla N_a : \nabla N_b\, d\Omega$ | 粘性扩散 |
+| **G** (梯度) | $G_{ab} = \int_\Omega \frac{\partial N^2_a}{\partial x_d} N^1_b\, d\Omega$ | 压力对速度的作用 |
+| **D** (散度) | $D = -G^T$ | 不可压缩约束 |
 
 对应代码 `fluid/assemble_ns.m` 中的核心循环：
 
@@ -344,7 +316,7 @@ end
 
 **非线性处理 — Picard 迭代**：
 
-N-S 方程中的对流项 `u·∇u` 是非线性的（u 既是未知量又是系数）。我们用 **Picard 迭代**（也叫不动点迭代）线性化：每次用上一步的速度 `u_prev` 作为对流速度，然后求解线性系统得到新的速度，如此反复直到收敛。
+N-S 方程中的对流项 $\mathbf{u}\cdot\nabla\mathbf{u}$ 是非线性的（$\mathbf{u}$ 既是未知量又是系数）。我们用 **Picard 迭代**（也叫不动点迭代）线性化：每次用上一步的速度 $\mathbf{u}_{\text{prev}}$ 作为对流速度，然后求解线性系统得到新的速度，如此反复直到收敛。
 
 ```
     Picard 迭代:
@@ -358,32 +330,21 @@ N-S 方程中的对流项 `u·∇u` 是非线性的（u 既是未知量又是系
 
 弱形式：
 
-```
-    ∫ ρ_s (∂²d/∂t²)·v dΩ + ∫ σ(d):ε(v) dΩ = ∫ t·v dΓ
-```
+$$\int_\Omega \rho_s \frac{\partial^2 \mathbf{d}}{\partial t^2}\cdot\mathbf{v}\, d\Omega + \int_\Omega \boldsymbol{\sigma}(\mathbf{d}):\boldsymbol{\varepsilon}(\mathbf{v})\, d\Omega = \int_{\Gamma} \mathbf{t}\cdot\mathbf{v}\, d\Gamma$$
 
 离散后得到：
 
-```
-    M·d̈ + K·d = F
-```
+$$M\ddot{\mathbf{d}} + K\mathbf{d} = \mathbf{F}$$
 
 其中：
-- **M**：质量矩阵 `M_ab = ∫ ρ_s N_a N_b dΩ`（3×3 块对角）
-- **K**：刚度矩阵 `K = ∫ Bᵀ C B dΩ`
+- **M**：质量矩阵 $M_{ab} = \int_\Omega \rho_s N_a N_b\, d\Omega$（3×3 块对角）
+- **K**：刚度矩阵 $K = \int_\Omega B^T C B\, d\Omega$
 - **B**：应变-位移矩阵（6×81，将节点位移映射到应变）
 - **F**：外力向量（来自流体的界面应力）
 
 **B 矩阵**（关键！它将 27 个节点的 81 个位移自由度映射到 6 个应变分量）：
 
-```
-             ┌  ∂N_a/∂x    0        0     ┐
-             │   0       ∂N_a/∂y    0      │  → ε_xx, ε_yy, ε_zz
-    B_a =    │   0        0       ∂N_a/∂z  │
-             │ ∂N_a/∂y  ∂N_a/∂x    0       │  → γ_xy
-             │   0      ∂N_a/∂z  ∂N_a/∂y   │  → γ_yz
-             └ ∂N_a/∂z    0      ∂N_a/∂x   ┘  → γ_xz
-```
+$$B_a = \begin{bmatrix} \frac{\partial N_a}{\partial x} & 0 & 0 \\ 0 & \frac{\partial N_a}{\partial y} & 0 \\ 0 & 0 & \frac{\partial N_a}{\partial z} \\ \frac{\partial N_a}{\partial y} & \frac{\partial N_a}{\partial x} & 0 \\ 0 & \frac{\partial N_a}{\partial z} & \frac{\partial N_a}{\partial y} \\ \frac{\partial N_a}{\partial z} & 0 & \frac{\partial N_a}{\partial x} \end{bmatrix} \quad \begin{matrix} \leftarrow \varepsilon_{xx}, \varepsilon_{yy}, \varepsilon_{zz} \\ \\ \leftarrow \gamma_{xy} \\ \leftarrow \gamma_{yz} \\ \leftarrow \gamma_{xz} \end{matrix}$$
 
 对应代码 `solid/assemble_elasticity.m`：
 
@@ -408,23 +369,23 @@ Ke = Ke + w * detJ * (B' * C * B);    % 刚度矩阵贡献
 
 **流体（一阶ODE）**：
 
-```
-    ∂u/∂t ≈ (uⁿ⁺¹ - uⁿ) / Δt
+$$\frac{\partial \mathbf{u}}{\partial t} \approx \frac{\mathbf{u}^{n+1} - \mathbf{u}^n}{\Delta t}$$
 
-    代入 N-S:
-    ρ(uⁿ⁺¹ - uⁿ)/Δt + ρ(uⁿ⁺¹·∇)uⁿ⁺¹ = -∇pⁿ⁺¹ + μ∇²uⁿ⁺¹
+代入 N-S:
 
-    整理: [M/Δt + C + K]·uⁿ⁺¹ = M/Δt·uⁿ  (线性系统!)
-```
+$$\rho\frac{\mathbf{u}^{n+1} - \mathbf{u}^n}{\Delta t} + \rho(\mathbf{u}^{n+1}\cdot\nabla)\mathbf{u}^{n+1} = -\nabla p^{n+1} + \mu\nabla^2\mathbf{u}^{n+1}$$
+
+整理:
+
+$$\left[\frac{M}{\Delta t} + C + K\right]\cdot\mathbf{u}^{n+1} = \frac{M}{\Delta t}\cdot\mathbf{u}^n \quad \text{（线性系统!）}$$
 
 **固体（二阶ODE → 转化为一阶系统）**：
 
-```
-    ∂²d/∂t² ≈ (dⁿ⁺¹ - 2dⁿ + dⁿ⁻¹) / Δt²
+$$\frac{\partial^2 \mathbf{d}}{\partial t^2} \approx \frac{\mathbf{d}^{n+1} - 2\mathbf{d}^n + \mathbf{d}^{n-1}}{\Delta t^2}$$
 
-    代入后整理:
-    (ρ_s/Δt²)·M·dⁿ⁺¹ + K·dⁿ⁺¹ = F + (ρ_s/Δt²)·M·(2dⁿ - dⁿ⁻¹)
-```
+代入后整理:
+
+$$\left(\frac{\rho_s}{\Delta t^2}\right)\cdot M\cdot\mathbf{d}^{n+1} + K\cdot\mathbf{d}^{n+1} = \mathbf{F} + \left(\frac{\rho_s}{\Delta t^2}\right)\cdot M\cdot(2\mathbf{d}^n - \mathbf{d}^{n-1})$$
 
 对应代码 `solid/solve_solid.m`：
 
@@ -463,11 +424,11 @@ d_new = A \ rhs;
 
 界面上的位移由固体求解器决定，但内部节点的位移需要从界面"扩散"进去。我们解一个 Laplace 方程：
 
-```
-    ∇²d_mesh = 0        (域内部)
-    d_mesh = d_interface (界面上，等于管壁位移)
-    d_mesh = 0           (入口/出口，不动)
-```
+$$\nabla^2 \mathbf{d}_{\text{mesh}} = 0 \quad \text{（域内部）}$$
+
+$$\mathbf{d}_{\text{mesh}} = \mathbf{d}_{\text{interface}} \quad \text{（界面上，等于管壁位移）}$$
+
+$$\mathbf{d}_{\text{mesh}} = 0 \quad \text{（入口/出口，不动）}$$
 
 这确保网格变形是"光滑"的，不会出现扭曲或交叉。
 
@@ -488,13 +449,11 @@ for comp = 1:3
 end
 ```
 
-**ALE 框架下的 N-S 方程**有一个额外的项——**网格速度 w**：
+**ALE 框架下的 N-S 方程**有一个额外的项——**网格速度 $\mathbf{w}$**：
 
-```
-    ρ(∂u/∂t + (u - w)·∇u) = -∇p + μ∇²u
-```
+$$\rho\left(\frac{\partial \mathbf{u}}{\partial t} + (\mathbf{u} - \mathbf{w})\cdot\nabla\mathbf{u}\right) = -\nabla p + \mu\nabla^2\mathbf{u}$$
 
-`(u - w)` 代替了 `u` 作为对流速度。直觉：如果你站在一个移动的平台上看水流，水流相对于你的速度是 `u - w`（水的绝对速度减去你的速度）。
+$(\mathbf{u} - \mathbf{w})$ 代替了 $\mathbf{u}$ 作为对流速度。直觉：如果你站在一个移动的平台上看水流，水流相对于你的速度是 $\mathbf{u} - \mathbf{w}$（水的绝对速度减去你的速度）。
 
 ### 流固耦合迭代算法
 
@@ -544,17 +503,19 @@ end
 
 简单的迭代可能收敛很慢甚至发散（特别是当流体和固体密度接近时，即 "added-mass effect"）。Aitken 松弛自动调节每步的更新幅度：
 
-```
-    残差:         r^(k) = d̃_Γ^(k) - d_Γ^(k-1)    (结构给出的位移 - 当前猜测)
+残差:
 
-    松弛因子更新:  ω^(k) = -ω^(k-1) · (r^(k-1))ᵀ(r^(k) - r^(k-1))
-                                      ────────────────────────
-                                       |r^(k) - r^(k-1)|²
+$$\mathbf{r}^{(k)} = \tilde{\mathbf{d}}_\Gamma^{(k)} - \mathbf{d}_\Gamma^{(k-1)} \quad \text{（结构给出的位移 - 当前猜测）}$$
 
-    界面位移更新:  d_Γ^(k) = d_Γ^(k-1) + ω^(k) · r^(k)
-```
+松弛因子更新:
 
-**直觉**：如果残差在"震荡"（来回反弹），ω 会自动减小，让步子迈小一点；如果残差在稳步减小，ω 可以增大以加速收敛。
+$$\omega^{(k)} = -\omega^{(k-1)} \cdot \frac{(\mathbf{r}^{(k-1)})^T(\mathbf{r}^{(k)} - \mathbf{r}^{(k-1)})}{|\mathbf{r}^{(k)} - \mathbf{r}^{(k-1)}|^2}$$
+
+界面位移更新:
+
+$$\mathbf{d}_\Gamma^{(k)} = \mathbf{d}_\Gamma^{(k-1)} + \omega^{(k)} \cdot \mathbf{r}^{(k)}$$
+
+**直觉**：如果残差在"震荡"（来回反弹），$\omega$ 会自动减小，让步子迈小一点；如果残差在稳步减小，$\omega$ 可以增大以加速收敛。
 
 对应代码 `coupling/fsi_coupling.m`：
 
